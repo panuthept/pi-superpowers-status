@@ -6,9 +6,8 @@
  * width-adaptive.
  */
 
-import type { ChangeSummary, ChangeDetail, SddProgress } from "./types.ts";
+import type { ChangeSummary, ChangeDetail } from "./types.ts";
 import type { Theme } from "@earendil-works/pi-coding-agent";
-import { renderSddProgress } from "./sdd-progress.ts";
 import { truncateToWidth, visibleWidth } from "@earendil-works/pi-tui";
 import {
 	changeStatusIcon,
@@ -48,7 +47,6 @@ export function renderSingleChange(
 	theme: Theme,
 	change: ChangeSummary,
 	detail: ChangeDetail,
-	sddProgress: SddProgress | null,
 	availableWidth: number,
 ): string[] {
 	const lines: string[] = [];
@@ -66,17 +64,9 @@ export function renderSingleChange(
 		lines.push(truncateToWidth(theme.fg("muted", "Artifacts: ") + artifactStr, availableWidth, "…"));
 	}
 
-	// Line 3: Task progress — prefer SDD progress when ledger exists,
-	// fall back to checkbox-based count for non-SDD plans
-	if (sddProgress) {
-		const sddLine = renderSddProgress(theme, sddProgress);
-		if (sddLine) {
-			lines.push(truncateToWidth(sddLine, availableWidth, "…"));
-		}
-	} else {
-		const taskBar = progressBar(theme, change.completedTasks, change.totalTasks);
-		lines.push(truncateToWidth(`${theme.fg("muted", "Tasks: ")}${taskBar}`, availableWidth, "…"));
-	}
+	// Line 3: Task progress bar (SDD or task-group counts injected upstream)
+	const taskBar = progressBar(theme, change.completedTasks, change.totalTasks);
+	lines.push(truncateToWidth(`${theme.fg("muted", "Tasks: ")}${taskBar}`, availableWidth, "…"));
 
 	return lines;
 }
@@ -88,7 +78,6 @@ export function renderMultiChange(
 	theme: Theme,
 	changes: ChangeSummary[],
 	details: Map<string, ChangeDetail>,
-	sddProgress: SddProgress | null,
 	availableWidth: number,
 ): string[] {
 	const lines: string[] = [];
@@ -127,12 +116,6 @@ export function renderMultiChange(
 		lines.push(truncateToWidth(changeLine, availableWidth, "…"));
 	}
 
-	// SDD progress footer (workspace-level)
-	if (sddProgress) {
-		const sddLine = renderSddProgress(theme, sddProgress);
-		if (sddLine) lines.push(truncateToWidth(sddLine, availableWidth, "…"));
-	}
-
 	return lines;
 }
 
@@ -158,7 +141,6 @@ export function renderWidget(
 	theme: Theme,
 	changes: ChangeSummary[],
 	details: Map<string, ChangeDetail>,
-	sddProgress: SddProgress | null,
 	error: string | null,
 	availableWidth: number,
 ): string[] {
@@ -173,11 +155,11 @@ export function renderWidget(
 	if (changes.length === 1) {
 		const detail = details.get(changes[0]!.name);
 		if (detail) {
-			return renderSingleChange(theme, changes[0]!, detail, sddProgress, availableWidth);
+			return renderSingleChange(theme, changes[0]!, detail, availableWidth);
 		}
 		// Fall back to multi-change style for single change without detail
-		return renderMultiChange(theme, changes, details, sddProgress, availableWidth);
+		return renderMultiChange(theme, changes, details, availableWidth);
 	}
 
-	return renderMultiChange(theme, changes, details, sddProgress, availableWidth);
+	return renderMultiChange(theme, changes, details, availableWidth);
 }

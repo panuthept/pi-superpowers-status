@@ -208,21 +208,29 @@ export async function fetchActiveChanges(pi: ExtensionAPI): Promise<{
 	}
 
 	// Read SDD progress ledger
-	const dir = await getOpenSpecDir(pi);
-	let sddProgress: SddProgress | null = null;
-	if (dir) {
-		const sddPath = await sddWorkspacePath(pi, dir);
-		if (sddPath) {
-			const result = await pi.exec("cat", [`${sddPath}/progress.md`], { timeout: 3000 });
-			if (result.code === 0 && result.stdout) {
-				if (changes.length > 0) {
-					const planContent = await readPlanContent(pi, changes[0]!.name);
-					const total = planContent ? countPlanTasks(planContent) : 0;
-					sddProgress = parseSddLedger(result.stdout, total);
-				}
-			}
-		}
-	}
+	const sddProgress = await readSddProgress(pi, changes);
 
 	return { changes, details, taskGroups, sddProgress, error: null };
+}
+
+/**
+ * Read SDD progress from the .superpowers/sdd/progress.md ledger.
+ * Returns null if no ledger exists or no progress data found.
+ */
+async function readSddProgress(pi: ExtensionAPI, changes: ChangeSummary[]): Promise<SddProgress | null> {
+	const dir = await getOpenSpecDir(pi);
+	if (!dir) return null;
+
+	const sddPath = await sddWorkspacePath(pi, dir);
+	if (!sddPath) return null;
+
+	const result = await pi.exec("cat", [`${sddPath}/progress.md`], { timeout: 3000 });
+	if (result.code !== 0 || !result.stdout) return null;
+
+	if (changes.length === 0) return null;
+
+	const planContent = await readPlanContent(pi, changes[0]!.name);
+	const total = planContent ? countPlanTasks(planContent) : 0;
+
+	return parseSddLedger(result.stdout, total);
 }

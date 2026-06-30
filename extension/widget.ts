@@ -111,10 +111,11 @@ export function renderMultiChange(
 			artifactPart = renderArtifactPart(theme, detail, useFullNames);
 		}
 
-		// Task counter — checkbox counts are misleading when SDD is active
-		const taskCounter = sddProgress
-			? theme.fg("muted", "SDD")
-			: theme.fg("text", `${change.completedTasks}/${change.totalTasks}`);
+		// Task counter — checkbox counts are misleading when SDD tracking is active
+		let taskCounter = "";
+		if (!sddProgress) {
+			taskCounter = theme.fg("text", `${change.completedTasks}/${change.totalTasks}`);
+		}
 
 		// Blocked dependency hint
 		let blockedHint = "";
@@ -125,7 +126,9 @@ export function renderMultiChange(
 			}
 		}
 
-		const changeLine = `${statusIcon} ${truncatedName}  ${artifactPart}  ${taskCounter}${blockedHint}`;
+		const changeLine = taskCounter
+			? `${statusIcon} ${truncatedName}  ${artifactPart}  ${taskCounter}${blockedHint}`
+			: `${statusIcon} ${truncatedName}  ${artifactPart}${blockedHint}`;
 		lines.push(truncateToWidth(changeLine, availableWidth, "…"));
 	}
 

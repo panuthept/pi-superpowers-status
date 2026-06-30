@@ -66,14 +66,16 @@ export function renderSingleChange(
 		lines.push(truncateToWidth(theme.fg("muted", "Artifacts: ") + artifactStr, availableWidth, "…"));
 	}
 
-	// Line 3: Task progress bar (no apply suffix)
-	const taskBar = progressBar(theme, change.completedTasks, change.totalTasks);
-	lines.push(truncateToWidth(`${theme.fg("muted", "Tasks: ")}${taskBar}`, availableWidth, "…"));
-
-	// SDD progress line
+	// Line 3: Task progress — prefer SDD progress when ledger exists,
+	// fall back to checkbox-based count for non-SDD plans
 	if (sddProgress) {
 		const sddLine = renderSddProgress(theme, sddProgress);
-		if (sddLine) lines.push(truncateToWidth(sddLine, availableWidth, "…"));
+		if (sddLine) {
+			lines.push(truncateToWidth(sddLine, availableWidth, "…"));
+		}
+	} else {
+		const taskBar = progressBar(theme, change.completedTasks, change.totalTasks);
+		lines.push(truncateToWidth(`${theme.fg("muted", "Tasks: ")}${taskBar}`, availableWidth, "…"));
 	}
 
 	return lines;

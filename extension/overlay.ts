@@ -197,21 +197,21 @@ export class OpenSpecOverlay {
 		const artifactStr = renderArtifactPart(th, detail, true);
 		lines.push(this.renderLine(th.fg("muted", "Artifacts: ") + artifactStr, innerW, th));
 
-		// Check for task group data; if present and non-empty, render groups
-		const groups = this.taskGroups.get(change.name);
-		if (groups && groups.length > 0) {
-			lines.push(this.renderLine(th.fg("muted", "Tasks:"), innerW, th));
-			lines.push(...this.renderTaskGroups(th, groups, innerW));
-		} else {
-			// Flat fallback: progress bar with no apply suffix
-			const taskBar = progressBar(th, change.completedTasks, change.totalTasks);
-			lines.push(this.renderLine(th.fg("muted", "Tasks: ") + taskBar, innerW, th));
-		}
-
-		// SDD progress line
+		// Task progress — prefer SDD progress when ledger exists,
+		// fall back to plan checkbox/batch groups
 		if (this.sddProgress) {
 			const sddLine = renderSddProgress(th, this.sddProgress);
 			if (sddLine) lines.push(this.renderLine(sddLine, innerW, th));
+		} else {
+			const groups = this.taskGroups.get(change.name);
+			if (groups && groups.length > 0) {
+				lines.push(this.renderLine(th.fg("muted", "Tasks:"), innerW, th));
+				lines.push(...this.renderTaskGroups(th, groups, innerW));
+			} else {
+				// Flat fallback: progress bar with no apply suffix
+				const taskBar = progressBar(th, change.completedTasks, change.totalTasks);
+				lines.push(this.renderLine(th.fg("muted", "Tasks: ") + taskBar, innerW, th));
+			}
 		}
 
 		return lines;

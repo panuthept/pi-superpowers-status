@@ -1,0 +1,15 @@
+{
+  "name": "pi-superpowers-status",
+  "version": "0.1.0",
+  "description": "Pi coding agent extension that displays plan file progress — active plan, artifact status, and task progress — as a persistent TUI widget. Fork of pi-openspec-status adapted for pi-superpowers.",
+  "private": true,
+  "type": "module",
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*"
+  },
+  "pi": {
+    "extensions": [
+      "./extension/index.ts"
+    ]
+  }
+}

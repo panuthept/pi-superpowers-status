@@ -75,15 +75,20 @@ async function findUniqueNames(pi: ExtensionAPI): Promise<string[]> {
 
 	const names = new Set<string>();
 
-	// Scan openspec/changes/<name>/ — keep only those with design.md
+	// Scan openspec/changes/ for specs — flat .md files or <name>/design.md subdirectories
 	const lsResult = await pi.exec("ls", ["openspec/changes/"], { cwd: dir, timeout: 5000 });
 	if (lsResult.code === 0 && lsResult.stdout) {
 		const entries = lsResult.stdout.trim().split("\n").filter(Boolean);
 		for (const entry of entries) {
-			// Skip archive and hidden directories
 			if (entry === "archive" || entry.startsWith(".")) continue;
-			const check = await pi.exec("test", ["-f", `openspec/changes/${entry}/design.md`], { cwd: dir, timeout: 3000 });
-			if (check.code === 0) names.add(entry);
+			if (entry.endsWith(".md")) {
+				// Flat file: openspec/changes/<name>.md
+				names.add(entry.slice(0, -3));
+			} else {
+				// Subdirectory: openspec/changes/<name>/design.md
+				const check = await pi.exec("test", ["-f", `openspec/changes/${entry}/design.md`], { cwd: dir, timeout: 3000 });
+				if (check.code === 0) names.add(entry);
+			}
 		}
 	}
 
@@ -153,7 +158,8 @@ export async function getChangeStatus(pi: ExtensionAPI, name: string): Promise<{
 	const dir = await getOpenSpecDir(pi);
 	if (!dir) return { detail: null, error: "No openspec directory" };
 
-	const hasDesign = (await pi.exec("test", ["-f", `openspec/changes/${name}/design.md`], { cwd: dir, timeout: 3000 })).code === 0;
+	const hasDesign = (await pi.exec("test", ["-f", `openspec/changes/${name}.md`], { cwd: dir, timeout: 3000 })).code === 0
+		|| (await pi.exec("test", ["-f", `openspec/changes/${name}/design.md`], { cwd: dir, timeout: 3000 })).code === 0;
 	const hasPlan = (await pi.exec("test", ["-f", `openspec/plans/${name}.md`], { cwd: dir, timeout: 3000 })).code === 0;
 
 	// Determine completeness from plan checkboxes

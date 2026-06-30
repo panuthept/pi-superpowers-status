@@ -43,6 +43,16 @@ export interface WidgetState {
 	lastRefresh: number;
 }
 
+/** SDD progress parsed from .superpowers/sdd/progress.md */
+export interface SddProgress {
+	/** Number of tasks marked complete in the ledger */
+	completed: number;
+	/** Total number of tasks in the plan (passed in from outside) */
+	total: number;
+	/** The task numbers (e.g. [1, 3, 4] for Task 1, Task 3, Task 4) */
+	completedTaskNums: number[];
+}
+
 /** Action dispatched from the interactive overlay to the shortcut handler */
 export type OverlayAction =
 	| { type: "apply"; changeName: string }

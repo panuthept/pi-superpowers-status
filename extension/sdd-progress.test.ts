@@ -1,0 +1,48 @@
+import { assertEquals } from "https://deno.land/std/testing/asserts.ts";
+import { parseSddLedger } from "./sdd-progress.ts";
+import type { SddProgress } from "./types.ts";
+
+Deno.test("parseSddLedger parses a single completed task", () => {
+  const content = `Task 1: complete (commits abc1234..def5678, review clean)\n`;
+  const expected: SddProgress = { completed: 1, total: 3, completedTaskNums: [1] };
+  assertEquals(parseSddLedger(content, 3), expected);
+});
+
+Deno.test("parseSddLedger parses multiple completed tasks", () => {
+  const content = [
+    "Task 1: complete (commits a1..b1, review clean)",
+    "Task 3: complete (commits c1..d1, review clean)",
+  ].join("\n");
+  assertEquals(parseSddLedger(content, 5), { completed: 2, total: 5, completedTaskNums: [1, 3] });
+});
+
+Deno.test("parseSddLedger ignores non-complete lines", () => {
+  const content = [
+    "Task 1: complete (commits a..b, review clean)",
+    "Task 2: in progress",
+    "some random text",
+  ].join("\n");
+  assertEquals(parseSddLedger(content, 3), { completed: 1, total: 3, completedTaskNums: [1] });
+});
+
+Deno.test("parseSddLedger returns null for empty content", () => {
+  assertEquals(parseSddLedger("", 5), null);
+  assertEquals(parseSddLedger("  \n", 5), null);
+});
+
+Deno.test("parseSddLedger returns null for content with no complete lines", () => {
+  assertEquals(parseSddLedger("Task 1: blocked", 3), null);
+  assertEquals(parseSddLedger("Some random text", 3), null);
+});
+
+Deno.test("parseSddLedger sorts completed task numbers", () => {
+  const content = [
+    "Task 3: complete (commits a..b, review clean)",
+    "Task 1: complete (commits a..b, review clean)",
+    "Task 4: complete (commits a..b, review clean)",
+  ].join("\n");
+  const result = parseSddLedger(content, 5);
+  assertEquals(result?.completed, 3);
+  assertEquals(result?.total, 5);
+  assertEquals(result?.completedTaskNums, [1, 3, 4]);
+});

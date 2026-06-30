@@ -1,3 +1,4 @@
+import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import type { SddProgress } from "./types.ts";
 
 /**
@@ -31,4 +32,36 @@ export function parseSddLedger(content: string, total: number): SddProgress | nu
 		total,
 		completedTaskNums,
 	};
+}
+
+/**
+ * Count the number of numbered task headings in a plan file.
+ * Matches ## or ### level headings matching "Task N:".
+ * Ignores content inside fenced code blocks.
+ */
+export function countPlanTasks(planContent: string): number {
+	const normalized = planContent.replace(/\r\n/g, "\n");
+	let count = 0;
+	let inFence = false;
+
+	for (const line of normalized.split("\n")) {
+		if (/^```/.test(line)) {
+			inFence = !inFence;
+			continue;
+		}
+		if (inFence) continue;
+		if (/^#{2,3}\s+Task\s+\d+:/.test(line)) {
+			count++;
+		}
+	}
+
+	return count;
+}
+
+/**
+ * Check if an SDD workspace exists in the given repo root.
+ */
+export async function sddWorkspacePath(pi: ExtensionAPI, repoRoot: string): Promise<string | null> {
+	const check = await pi.exec("test", ["-f", `${repoRoot}/.superpowers/sdd/progress.md`], { timeout: 3000 });
+	return check.code === 0 ? `${repoRoot}/.superpowers/sdd` : null;
 }

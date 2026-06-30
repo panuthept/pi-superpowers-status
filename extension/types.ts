@@ -39,6 +39,7 @@ export interface WidgetState {
 	changes: ChangeSummary[];
 	details: Map<string, ChangeDetail>;
 	taskGroups: Map<string, TaskGroup[]>;
+	sddProgress: SddProgress | null;
 	error: string | null;
 	lastRefresh: number;
 }

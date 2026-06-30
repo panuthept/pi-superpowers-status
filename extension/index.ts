@@ -21,6 +21,7 @@ export default function (pi: ExtensionAPI) {
 		changes: [],
 		details: new Map(),
 		taskGroups: new Map(),
+		sddProgress: null,
 		error: null,
 		lastRefresh: 0,
 	};
@@ -56,10 +57,10 @@ export default function (pi: ExtensionAPI) {
 
 		if (!projectAvailable) return;
 
-		const { changes, details, taskGroups, error } = await fetchActiveChanges(pi);
+		const { changes, details, taskGroups, sddProgress, error } = await fetchActiveChanges(pi);
 		if (gen !== undefined && (isShutdown || sessionGeneration !== gen)) return;
 
-		state = { changes, details, taskGroups, error, lastRefresh: Date.now() };
+		state = { changes, details, taskGroups, sddProgress, error, lastRefresh: Date.now() };
 		updateWidget(ctx);
 	}
 

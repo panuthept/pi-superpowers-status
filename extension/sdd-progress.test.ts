@@ -1,5 +1,5 @@
 import { assertEquals } from "https://deno.land/std/testing/asserts.ts";
-import { parseSddLedger } from "./sdd-progress.ts";
+import { parseSddLedger, countPlanTasks } from "./sdd-progress.ts";
 import type { SddProgress } from "./types.ts";
 
 Deno.test("parseSddLedger parses a single completed task", () => {
@@ -45,4 +45,46 @@ Deno.test("parseSddLedger sorts completed task numbers", () => {
   assertEquals(result?.completed, 3);
   assertEquals(result?.total, 5);
   assertEquals(result?.completedTaskNums, [1, 3, 4]);
+});
+
+Deno.test("countPlanTasks counts ### Task N: headings", () => {
+  const plan = `# Feature
+
+### Task 1: Setup
+
+### Task 2: Core logic
+
+### Task 3: Testing
+
+Some content
+`;
+  assertEquals(countPlanTasks(plan), 3);
+});
+
+Deno.test("countPlanTasks handles mixed heading levels", () => {
+  const plan = `## Task 1: Setup
+## Task 2: Core
+### Task 3: Sub-task
+## Task 4: Final
+`;
+  assertEquals(countPlanTasks(plan), 4);
+});
+
+Deno.test("countPlanTasks returns 0 for taskless plan", () => {
+  assertEquals(countPlanTasks("# No tasks here"), 0);
+  assertEquals(countPlanTasks(""), 0);
+});
+
+Deno.test("countPlanTasks ignores fence blocks", () => {
+  const plan = `# Feature
+
+### Task 1: Setup
+
+\`\`\`
+### Task 2: this is inside a fence, not a task
+\`\`\`
+
+### Task 3: Final
+`;
+  assertEquals(countPlanTasks(plan), 2);
 });

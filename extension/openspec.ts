@@ -7,6 +7,8 @@
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import type { ChangeSummary, ChangeDetail, TaskGroup } from "./types.ts";
 import { parseTaskGroups } from "./tasks-parser.ts";
+import { parseSddLedger, countPlanTasks, sddWorkspacePath } from "./sdd-progress.ts";
+import type { SddProgress } from "./types.ts";
 
 export interface CliCheckResult {
 	available: boolean;
@@ -189,10 +191,11 @@ export async function fetchActiveChanges(pi: ExtensionAPI): Promise<{
 	changes: ChangeSummary[];
 	details: Map<string, ChangeDetail>;
 	taskGroups: Map<string, TaskGroup[]>;
+	sddProgress: SddProgress | null;
 	error: string | null;
 }> {
 	const { changes, error } = await listChanges(pi);
-	if (error) return { changes: [], details: new Map(), taskGroups: new Map(), error };
+	if (error) return { changes: [], details: new Map(), taskGroups: new Map(), sddProgress: null, error };
 
 	const details = new Map<string, ChangeDetail>();
 	const taskGroups = new Map<string, TaskGroup[]>();
@@ -204,5 +207,22 @@ export async function fetchActiveChanges(pi: ExtensionAPI): Promise<{
 		taskGroups.set(change.name, groups);
 	}
 
-	return { changes, details, taskGroups, error: null };
+	// Read SDD progress ledger
+	const dir = await getOpenSpecDir(pi);
+	let sddProgress: SddProgress | null = null;
+	if (dir) {
+		const sddPath = await sddWorkspacePath(pi, dir);
+		if (sddPath) {
+			const result = await pi.exec("cat", [`${sddPath}/progress.md`], { timeout: 3000 });
+			if (result.code === 0 && result.stdout) {
+				if (changes.length > 0) {
+					const planContent = await readPlanContent(pi, changes[0]!.name);
+					const total = planContent ? countPlanTasks(planContent) : 0;
+					sddProgress = parseSddLedger(result.stdout, total);
+				}
+			}
+		}
+	}
+
+	return { changes, details, taskGroups, sddProgress, error: null };
 }

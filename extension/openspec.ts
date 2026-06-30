@@ -128,17 +128,17 @@ export async function listChanges(pi: ExtensionAPI): Promise<{ changes: ChangeSu
 		const planContent = await readPlanContent(pi, name);
 		let completedTasks = 0;
 		let totalTasks = 0;
-		let hasCheckboxes = false;
 
 		if (planContent) {
-			for (const line of planContent.split("\n")) {
-				if (/^- \[x\]/i.test(line)) { completedTasks++; totalTasks++; hasCheckboxes = true; }
-				else if (/^- \[ \]/.test(line)) { totalTasks++; hasCheckboxes = true; }
-			}
+			// Count completed task groups (###/## Task N: sections with all checkboxes done)
+			const groups = parseTaskGroups(planContent);
+			completedTasks = groups.filter(g => g.status === "complete").length;
+			totalTasks = groups.length;
 		}
 
-		const status = !planContent || !hasCheckboxes ? "no-tasks"
-			: totalTasks > 0 && completedTasks === totalTasks ? "complete"
+		const hasTasks = totalTasks > 0;
+		const status = !planContent || !hasTasks ? "no-tasks"
+			: completedTasks === totalTasks ? "complete"
 			: "in-progress";
 
 		const lastModified = planContent ? await getPlanMtime(pi, name) : new Date().toISOString();
@@ -207,8 +207,11 @@ export async function fetchActiveChanges(pi: ExtensionAPI): Promise<{
 		taskGroups.set(change.name, groups);
 	}
 
-	// Read SDD progress ledger
+	// Read SDD progress ledger and override the first change's counters
 	const sddProgress = await readSddProgress(pi, changes);
+	if (sddProgress && changes.length > 0) {
+		changes[0] = { ...changes[0], completedTasks: sddProgress.completed, totalTasks: sddProgress.total };
+	}
 
 	return { changes, details, taskGroups, sddProgress, error: null };
 }

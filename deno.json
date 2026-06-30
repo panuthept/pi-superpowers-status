@@ -1,0 +1,6 @@
+{
+	"imports": {
+		"@earendil-works/pi-coding-agent": "npm:@earendil-works/pi-coding-agent",
+		"@earendil-works/pi-tui": "npm:@earendil-works/pi-tui"
+	}
+}

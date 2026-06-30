@@ -69,7 +69,7 @@ export default function (pi: ExtensionAPI) {
 
 		const theme = ctx.ui.theme;
 		const width = getTerminalWidth();
-		const newLines = renderWidget(theme, state.changes, state.details, state.error, width);
+		const newLines = renderWidget(theme, state.changes, state.details, state.sddProgress, state.error, width);
 
 		if (cachedLines !== null && cachedWidth === width && arraysEqual(cachedLines, newLines)) {
 			return;

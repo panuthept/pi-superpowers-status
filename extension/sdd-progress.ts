@@ -1,4 +1,4 @@
-import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import type { ExtensionAPI, Theme } from "@earendil-works/pi-coding-agent";
 import type { SddProgress } from "./types.ts";
 
 /**
@@ -64,4 +64,13 @@ export function countPlanTasks(planContent: string): number {
 export async function sddWorkspacePath(pi: ExtensionAPI, repoRoot: string): Promise<string | null> {
 	const check = await pi.exec("test", ["-f", `${repoRoot}/.superpowers/sdd/progress.md`], { timeout: 3000 });
 	return check.code === 0 ? `${repoRoot}/.superpowers/sdd` : null;
+}
+
+export function renderSddProgress(theme: Theme, sdd: SddProgress | null): string | null {
+	if (!sdd || sdd.total === 0) return null;
+	const bar = sdd.completed === sdd.total
+		? theme.fg("success", `✓ ${sdd.completed}/${sdd.total}`)
+		: theme.fg("accent", `${sdd.completed}/${sdd.total}`);
+	const nums = sdd.completedTaskNums.join(", ");
+	return theme.fg("muted", "SDD: ") + bar + theme.fg("muted", ` tasks (${nums})`);
 }

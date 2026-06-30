@@ -1,6 +1,7 @@
 import { assertEquals } from "https://deno.land/std/testing/asserts.ts";
-import { parseSddLedger, countPlanTasks } from "./sdd-progress.ts";
+import { parseSddLedger, countPlanTasks, renderSddProgress } from "./sdd-progress.ts";
 import type { SddProgress } from "./types.ts";
+import type { Theme } from "@earendil-works/pi-coding-agent";
 
 Deno.test("parseSddLedger parses a single completed task", () => {
   const content = `Task 1: complete (commits abc1234..def5678, review clean)\n`;
@@ -87,4 +88,18 @@ Deno.test("countPlanTasks ignores fence blocks", () => {
 ### Task 3: Final
 `;
   assertEquals(countPlanTasks(plan), 2);
+});
+
+Deno.test("renderSddProgress shows progress when data exists", () => {
+  const mockTheme = {
+    fg: (_style: string, text: string) => text,
+  } as unknown as Theme;
+  const sdd: SddProgress = { completed: 2, total: 5, completedTaskNums: [1, 3] };
+  const result = renderSddProgress(mockTheme, sdd);
+  assertEquals(result, "SDD: 2/5 tasks (1, 3)");
+});
+
+Deno.test("renderSddProgress returns null when no data", () => {
+  const mockTheme = {} as unknown as Theme;
+  assertEquals(renderSddProgress(mockTheme, null), null);
 });

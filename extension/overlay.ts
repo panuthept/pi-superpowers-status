@@ -11,7 +11,8 @@
 
 import type { Theme } from "@earendil-works/pi-coding-agent";
 import { matchesKey, Key, truncateToWidth, visibleWidth, type TUI } from "@earendil-works/pi-tui";
-import type { ChangeSummary, ChangeDetail, TaskGroup, OverlayAction } from "./types.ts";
+import type { ChangeSummary, ChangeDetail, TaskGroup, OverlayAction, SddProgress } from "./types.ts";
+import { renderSddProgress } from "./sdd-progress.ts";
 import {
 	changeStatusIcon,
 	renderArtifactPart,
@@ -29,6 +30,7 @@ export class OpenSpecOverlay {
 	private onAction: (action: OverlayAction) => void;
 	private error: string | null;
 	private hasVerify: boolean;
+	private sddProgress: SddProgress | null;
 
 	// Render cache
 	private cachedWidth?: number;
@@ -42,6 +44,7 @@ export class OpenSpecOverlay {
 		onAction: (action: OverlayAction) => void,
 		error: string | null,
 		hasVerify: boolean,
+		sddProgress: SddProgress | null,
 	) {
 		this.changes = changes;
 		this.details = details;
@@ -50,6 +53,7 @@ export class OpenSpecOverlay {
 		this.onAction = onAction;
 		this.error = error;
 		this.hasVerify = hasVerify;
+		this.sddProgress = sddProgress;
 		this.selectedIndex = changes.length > 1 ? 0 : 0; // Pre-select first change
 	}
 
@@ -202,6 +206,12 @@ export class OpenSpecOverlay {
 			// Flat fallback: progress bar with no apply suffix
 			const taskBar = progressBar(th, change.completedTasks, change.totalTasks);
 			lines.push(this.renderLine(th.fg("muted", "Tasks: ") + taskBar, innerW, th));
+		}
+
+		// SDD progress line
+		if (this.sddProgress) {
+			const sddLine = renderSddProgress(th, this.sddProgress);
+			if (sddLine) lines.push(this.renderLine(sddLine, innerW, th));
 		}
 
 		return lines;

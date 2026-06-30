@@ -30,6 +30,7 @@ export function registerInteractionShortcut(pi: ExtensionAPI): void {
 				changes: ChangeSummary[];
 				details: Map<string, ChangeDetail>;
 				taskGroups: Map<string, import("./types.ts").TaskGroup[]>;
+				sddProgress: import("./types.ts").SddProgress | null;
 				error: string | null;
 			} | null>(
 				(tui, theme, _kb, done) => {
@@ -51,7 +52,7 @@ export function registerInteractionShortcut(pi: ExtensionAPI): void {
 
 			if (!fetchResult) return;
 
-			const { changes, details, taskGroups, error } = fetchResult;
+			const { changes, details, taskGroups, sddProgress, error } = fetchResult;
 
 			// Detect verify command availability via pi.getCommands()
 			const commands = pi.getCommands();
@@ -62,7 +63,7 @@ export function registerInteractionShortcut(pi: ExtensionAPI): void {
 			// Open the change list overlay
 			const actionResult = await ctx.ui.custom<OverlayAction | null>(
 				(_tui, theme, _kb, done) => {
-					const overlay = new OpenSpecOverlay(changes, details, taskGroups, theme, (action) => done(action), error, hasVerify);
+					const overlay = new OpenSpecOverlay(changes, details, taskGroups, theme, (action) => done(action), error, hasVerify, sddProgress);
 					return {
 						render: (w) => overlay.render(w),
 						handleInput: (data) => {

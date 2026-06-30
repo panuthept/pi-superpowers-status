@@ -86,6 +86,7 @@ export function renderMultiChange(
 	theme: Theme,
 	changes: ChangeSummary[],
 	details: Map<string, ChangeDetail>,
+	sddProgress: SddProgress | null,
 	availableWidth: number,
 ): string[] {
 	const lines: string[] = [];
@@ -122,6 +123,12 @@ export function renderMultiChange(
 
 		const changeLine = `${statusIcon} ${truncatedName}  ${artifactPart}  ${taskCounter}${blockedHint}`;
 		lines.push(truncateToWidth(changeLine, availableWidth, "…"));
+	}
+
+	// SDD progress footer (workspace-level)
+	if (sddProgress) {
+		const sddLine = renderSddProgress(theme, sddProgress);
+		if (sddLine) lines.push(truncateToWidth(sddLine, availableWidth, "…"));
 	}
 
 	return lines;
@@ -167,8 +174,8 @@ export function renderWidget(
 			return renderSingleChange(theme, changes[0]!, detail, sddProgress, availableWidth);
 		}
 		// Fall back to multi-change style for single change without detail
-		return renderMultiChange(theme, changes, details, availableWidth);
+		return renderMultiChange(theme, changes, details, sddProgress, availableWidth);
 	}
 
-	return renderMultiChange(theme, changes, details, availableWidth);
+	return renderMultiChange(theme, changes, details, sddProgress, availableWidth);
 }

@@ -30,7 +30,7 @@
 - Consumes: nothing (standalone parser)
 - Produces: `SddProgress` type consumed by Task 2; `parseSddLedger()` consumed by Task 2
 
-- [ ] **Step 1: Write failing tests for parseSddLedger**
+- [x] **Step 1: Write failing tests for parseSddLedger**
 
 ```typescript
 // extension/sdd-progress.test.ts
@@ -85,12 +85,12 @@ Deno.test("parseSddLedger sorts completed task numbers", () => {
 });
 ```
 
-- [ ] **Step 2: Run tests to verify they fail**
+- [x] **Step 2: Run tests to verify they fail**
 
 Run: `deno test extension/sdd-progress.test.ts`
 Expected: FAIL — module not found errors for `./sdd-progress.ts` and `SddProgress` type
 
-- [ ] **Step 3: Add SddProgress type to types.ts**
+- [x] **Step 3: Add SddProgress type to types.ts**
 
 ```typescript
 /** SDD progress parsed from .superpowers/sdd/progress.md */
@@ -104,7 +104,7 @@ export interface SddProgress {
 }
 ```
 
-- [ ] **Step 4: Implement parseSddLedger in sdd-progress.ts**
+- [x] **Step 4: Implement parseSddLedger in sdd-progress.ts**
 
 ```typescript
 /**
@@ -153,12 +153,12 @@ export function parseSddLedger(content: string, total: number): SddProgress | nu
 }
 ```
 
-- [ ] **Step 5: Run tests to verify they pass**
+- [x] **Step 5: Run tests to verify they pass**
 
 Run: `deno test extension/sdd-progress.test.ts`
 Expected: all 6 tests PASS
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add extension/types.ts extension/sdd-progress.ts extension/sdd-progress.test.ts
@@ -176,7 +176,7 @@ git commit -m "feat: add SDD progress parser for progress.md ledger"
 - Consumes: `parseSddLedger()` from Task 1, `SddProgress` type from Task 1
 - Produces: SDD progress included in the return value of `fetchActiveChanges()`
 
-- [ ] **Step 1: Write failing test**
+- [x] **Step 1: Write failing test**
 
 Tests for the integration layer are tricky since they'd need a real filesystem. Write a focused unit test for the new `readSddProgress` function's core logic:
 
@@ -228,12 +228,12 @@ Deno.test("countPlanTasks ignores fence blocks", () => {
 });
 ```
 
-- [ ] **Step 2: Run new tests**
+- [x] **Step 2: Run new tests**
 
 Run: `deno test extension/sdd-progress.test.ts`
 Expected: FAIL — `countPlanTasks` not exported
 
-- [ ] **Step 3: Add countPlanTasks to sdd-progress.ts**
+- [x] **Step 3: Add countPlanTasks to sdd-progress.ts**
 
 ```typescript
 /**
@@ -261,12 +261,12 @@ export function countPlanTasks(planContent: string): number {
 }
 ```
 
-- [ ] **Step 4: Run tests to verify they pass**
+- [x] **Step 4: Run tests to verify they pass**
 
 Run: `deno test extension/sdd-progress.test.ts`
 Expected: all tests PASS
 
-- [ ] **Step 5: Add the SDD workspace directory path resolver**
+- [x] **Step 5: Add the SDD workspace directory path resolver**
 
 Add to sdd-progress.ts:
 
@@ -280,7 +280,7 @@ export async function sddWorkspacePath(pi: ExtensionAPI, repoRoot: string): Prom
 }
 ```
 
-- [ ] **Step 6: Wire SDD progress into openspec.ts**
+- [x] **Step 6: Wire SDD progress into openspec.ts**
 
 In `openspec.ts`, add imports and modify `fetchActiveChanges`:
 
@@ -327,7 +327,7 @@ if (dir) {
 return { changes, details, taskGroups, sddProgress, error: null };
 ```
 
-- [ ] **Step 7: Update types.ts — add sddProgress to WidgetState**
+- [x] **Step 7: Update types.ts — add sddProgress to WidgetState**
 
 Add `sddProgress: SddProgress | null;` to `WidgetState`:
 
@@ -342,7 +342,7 @@ export interface WidgetState {
 }
 ```
 
-- [ ] **Step 8: Update index.ts — initialize and store sddProgress in state**
+- [x] **Step 8: Update index.ts — initialize and store sddProgress in state**
 
 In `refresh()` and `updateWidget()` — the `sddProgress` is already in the return from `fetchActiveChanges`, just destructure it.
 
@@ -353,14 +353,14 @@ const { changes, details, taskGroups, sddProgress, error } = await fetchActiveCh
 state = { changes, details, taskGroups, sddProgress, error, lastRefresh: Date.now() };
 ```
 
-- [ ] **Step 9: Verify existing tests still pass**
+- [x] **Step 9: Verify existing tests still pass**
 
 `sddProgress` is optional/nullable, so existing tests that don't check it should be unaffected.
 
 Run: `deno test extension/`
 Expected: all existing tests still PASS
 
-- [ ] **Step 10: Commit**
+- [x] **Step 10: Commit**
 
 ```bash
 git add extension/types.ts extension/sdd-progress.ts extension/sdd-progress.test.ts extension/openspec.ts extension/index.ts
@@ -380,7 +380,7 @@ git commit -m "feat: wire SDD progress ledger into data fetch layer"
 - Consumes: `sddProgress` from `WidgetState`
 - Produces: rendered widget lines
 
-- [ ] **Step 1: Write failing tests for renderSddProgress**
+- [x] **Step 1: Write failing tests for renderSddProgress**
 
 ```typescript
 // In sdd-progress.test.ts
@@ -403,12 +403,12 @@ Deno.test("renderSddProgress returns null when no data", () => {
 });
 ```
 
-- [ ] **Step 2: Run tests**
+- [x] **Step 2: Run tests**
 
 Run: `deno test extension/sdd-progress.test.ts`
 Expected: FAIL — `renderSddProgress` not exported
 
-- [ ] **Step 3: Implement renderSddProgress in sdd-progress.ts**
+- [x] **Step 3: Implement renderSddProgress in sdd-progress.ts**
 
 ```typescript
 import type { Theme } from "@earendil-works/pi-coding-agent";
@@ -430,12 +430,12 @@ export function renderSddProgress(theme: Theme, sdd: SddProgress | null): string
 }
 ```
 
-- [ ] **Step 4: Run tests**
+- [x] **Step 4: Run tests**
 
 Run: `deno test extension/sdd-progress.test.ts`
 Expected: all tests PASS
 
-- [ ] **Step 5: Update widget.ts — add SDD progress line to single-change view**
+- [x] **Step 5: Update widget.ts — add SDD progress line to single-change view**
 
 In `renderSingleChange`, add an SDD line after the task bar:
 
@@ -468,7 +468,7 @@ export function renderSingleChange(
 
 Similarly, in `renderMultiChange`, add SDD progress after each change line or as a footer.
 
-- [ ] **Step 6: Update overlay.ts — add SDD section to preview pane**
+- [x] **Step 6: Update overlay.ts — add SDD section to preview pane**
 
 In `OpenSpecOverlay.renderPreviewPane`, after the task groups / fallback progress, add:
 
@@ -482,7 +482,7 @@ if (this.sddProgress) {
 
 The `OpenSpecOverlay` class needs a new constructor parameter or setter for `sddProgress`.
 
-- [ ] **Step 7: Wire sddProgress through renderWidget and call sites**
+- [x] **Step 7: Wire sddProgress through renderWidget and call sites**
 
 Update `renderWidget` in widget.ts to accept and pass along `sddProgress`:
 
@@ -512,12 +512,12 @@ const newLines = renderWidget(
 
 Update the call site in `interaction.ts` — in the loading overlay callback's `fetchResult` destructuring add `sddProgress`.
 
-- [ ] **Step 8: Run tests to verify no regressions**
+- [x] **Step 8: Run tests to verify no regressions**
 
 Run: `deno test extension/`
 Expected: all tests PASS
 
-- [ ] **Step 9: Commit**
+- [x] **Step 9: Commit**
 
 ```bash
 git add extension/sdd-progress.ts extension/sdd-progress.test.ts extension/widget.ts extension/overlay.ts extension/types.ts extension/index.ts
@@ -535,7 +535,7 @@ git commit -m "feat: display SDD progress in widget and overlay"
 - Consumes: `OpenSpecOverlay` constructor (updated in Task 3 to accept sddProgress)
 - Produces: SDD progress shown in the interactive overlay
 
-- [ ] **Step 1: Update the fetch callback in interaction.ts to include sddProgress**
+- [x] **Step 1: Update the fetch callback in interaction.ts to include sddProgress**
 
 In the `registerInteractionShortcut` handler:
 
@@ -550,12 +550,12 @@ const overlay = new OpenSpecOverlay(
 );
 ```
 
-- [ ] **Step 2: Verify compilation**
+- [x] **Step 2: Verify compilation**
 
 Run: `npx tsc --noEmit`
 Expected: No type errors
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add extension/interaction.ts

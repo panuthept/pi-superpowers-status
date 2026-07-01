@@ -32,6 +32,7 @@ export default function (pi: ExtensionAPI) {
 	// ── Stale-ctx guards (unchanged from upstream) ────────────────────
 	let sessionGeneration = 0;
 	let isShutdown = false;
+	let refreshInterval: ReturnType<typeof setInterval> | null = null;
 
 	function getTerminalWidth(): number {
 		return process.stdout.columns ?? 80;
@@ -126,9 +127,21 @@ export default function (pi: ExtensionAPI) {
 		cachedWidth = width;
 
 		await refresh(ctx, gen);
+
+		// ponytail: 30s polling fallback — catches all staleness gaps that
+		// events miss. Replace with fs.watch if polling is ever a problem.
+		if (refreshInterval) clearInterval(refreshInterval);
+		refreshInterval = setInterval(() => {
+			if (isShutdown) return;
+			if (!projectAvailable) projectChecked = false;
+			refresh(ctx, gen).catch((err) => {
+				console.error("Status widget refresh error:", err);
+			});
+		}, 30_000);
 	});
 
 	pi.on("session_shutdown", async (_event, _ctx) => {
+		if (refreshInterval) { clearInterval(refreshInterval); refreshInterval = null; }
 		debouncedRefresh.cancel();
 		isShutdown = true;
 	});

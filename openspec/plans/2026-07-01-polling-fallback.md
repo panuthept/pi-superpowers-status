@@ -25,7 +25,7 @@
 - Consumes: existing `refresh()`, `projectAvailable`, `projectChecked`, `isShutdown`, `ctx`, `gen` from `session_start`
 - Produces: none (self-contained change)
 
-- [ ] **Step 1: Add refreshInterval state variable**
+- [x] **Step 1: Add refreshInterval state variable**
 
 Add after the existing state declarations (~line 30):
 
@@ -33,7 +33,7 @@ Add after the existing state declarations (~line 30):
 let refreshInterval: ReturnType<typeof setInterval> | null = null;
 ```
 
-- [ ] **Step 2: Start interval in session_start**
+- [x] **Step 2: Start interval in session_start**
 
 After `await refresh(ctx, gen);` inside the `session_start` handler (~line 170), add:
 
@@ -50,7 +50,7 @@ console.error("Status widget refresh error:", err);
 }, 30_000);
 ```
 
-- [ ] **Step 3: Clear interval in session_shutdown**
+- [x] **Step 3: Clear interval in session_shutdown**
 
 In the `session_shutdown` handler (~line 178), before `debouncedRefresh.cancel();`, add:
 
@@ -58,7 +58,7 @@ In the `session_shutdown` handler (~line 178), before `debouncedRefresh.cancel()
 if (refreshInterval) { clearInterval(refreshInterval); refreshInterval = null; }
 ```
 
-- [ ] **Step 4: Verify the change compiles and review**
+- [x] **Step 4: Verify the change compiles and review**
 
 ```bash
 cd /Users/panuthep/.pi/agent/extensions/pi-superpowers-status
@@ -72,7 +72,7 @@ Expected: No type errors.
 grep -n 'refreshInterval\|refresh(ctx, gen)\|clearInterval' extension/index.ts
 ```
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add extension/index.ts
